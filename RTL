@@ -1,0 +1,44 @@
+module seq_detector_101_mealy (
+    input clk, rst, in,
+    output reg out
+);
+    parameter S0 = 2'b00;
+    parameter S1 = 2'b01;
+    parameter S2 = 2'b10;
+
+    reg [1:0] current, next;
+
+    always @(posedge clk or posedge rst) begin
+        if (rst)
+            current <= S0;
+        else
+            current <= next;
+    end
+
+    always @(*) begin
+        next = current;
+        out  = 0;
+
+        case (current)
+            S0: begin
+                if (in)
+                    next = S1;
+                else
+                    next = S0;
+            end
+            S1: begin
+                if (in)
+                    next = S1;
+                else
+                    next = S2;
+            end
+            S2: begin
+                if (in) begin
+                    next = S1;
+                    out  = 1; 
+                end else
+                    next = S0;
+            end
+        endcase
+    end
+endmodule
